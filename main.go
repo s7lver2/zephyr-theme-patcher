@@ -5,7 +5,7 @@ import (
 	"zephyr-theme-patcher/cmd"
 )
 
-//go:embed templates/*
+//go:embed all:templates
 var templates embed.FS
 
 func main() {

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"embed"
 	"io"
+	"io/fs"
 	"os"
 	"path/filepath"
 
@@ -17,83 +18,101 @@ func Init(templates embed.FS) error {
 		return fmt.Errorf("no se pudo obtener directorio actual: %w", err)
 	}
 
-	entries, err := templates.ReadDir("templates")
-	if err != nil {
-		return fmt.Errorf("no se pudo leer directorio embebido 'templates': %w", err)
-	}
-
-	// Filtramos solo archivos (no directorios)
-	var files []os.DirEntry
-	for _, e := range entries {
-		if !e.IsDir() {
-			files = append(files, e)
+	// Contador de archivos para la barra de progreso
+	var fileCount int
+	err = fs.WalkDir(templates, "templates", func(path string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
 		}
+		if !d.IsDir() {
+			fileCount++
+		}
+		return nil
+	})
+	if err != nil {
+		return fmt.Errorf("no se pudo contar archivos embebidos: %w", err)
 	}
 
-	fmt.Printf("Archivos embebidos encontrados (%d):\n", len(files))
-	for _, f := range files {
-    	fmt.Printf(" - %s\n", f.Name())
-	}
-
-	if len(files) == 0 {
+	if fileCount == 0 {
 		fmt.Println("No se encontraron archivos en la carpeta embebida 'templates/'")
 		return nil
 	}
 
-	// Barra de progreso
-	bar := progressbar.NewOptions(len(files),
-		progressbar.OptionSetDescription("Copiando archivos de plantilla"),
-		progressbar.OptionSetWidth(25),
+	// Barra de progreso solo para archivos
+	bar := progressbar.NewOptions(fileCount,
+		progressbar.OptionSetDescription("Copiando plantilla"),
+		progressbar.OptionSetWidth(35),
 		progressbar.OptionShowCount(),
 		progressbar.OptionShowIts(),
 		progressbar.OptionSpinnerType(14),
 		progressbar.OptionFullWidth(),
-		// Opcional: colores bonitos (requiere term support)
-		// progressbar.OptionSetTheme(progressbar.Theme{
-		// 	Saucer:        "█",
-		// 	SaucerHead:    "█",
-		// 	SaucerTail:    "▒",
-		// 	BarStart:      "[",
-		// 	BarEnd:        "]",
-		// }),
 	)
 
-	for _, entry := range files {
-		name := entry.Name()
-		srcPath := "templates/" + name
-		destPath := filepath.Join(destDir, name)
-
-		// Skip si ya existe
-		if _, err := os.Stat(destPath); err == nil {
-			fmt.Printf("  ya existe → omitiendo: %s\n", name)
-			bar.Add(1) // Avanzamos igual para mantener la barra consistente
-			continue
+	// Recorrido recursivo real
+	err = fs.WalkDir(templates, "templates", func(path string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
 		}
 
-		srcFile, err := templates.Open(srcPath)
+		// Ruta relativa dentro de "templates"
+		relPath, err := filepath.Rel("templates", path)
+		if err != nil {
+			return err
+		}
+
+		// Ruta completa de destino
+		destPath := filepath.Join(destDir, relPath)
+
+		if d.IsDir() {
+			// Crear la carpeta de destino si no existe
+			if err := os.MkdirAll(destPath, 0755); err != nil {
+				return fmt.Errorf("no se pudo crear carpeta %s: %w", destPath, err)
+			}
+			return nil
+		}
+
+		// Es un archivo → copiarlo
+		// Skip si ya existe
+		if _, err := os.Stat(destPath); err == nil {
+			bar.Add(1)
+			// Opcional: fmt.Printf("  ya existe → omitiendo: %s\n", relPath)
+			return nil
+		}
+
+		// Abrir archivo embebido
+		srcFile, err := templates.Open(path)
 		if err != nil {
 			bar.Finish()
-			return fmt.Errorf("no se pudo abrir %s: %w", name, err)
+			return fmt.Errorf("no se pudo abrir %s: %w", path, err)
 		}
 		defer srcFile.Close()
 
+		// Crear archivo destino
 		destFile, err := os.Create(destPath)
 		if err != nil {
 			bar.Finish()
-			return fmt.Errorf("no se pudo crear %s: %w", name, err)
+			return fmt.Errorf("no se pudo crear %s: %w", destPath, err)
 		}
 		defer destFile.Close()
 
-		_, err = io.Copy(destFile, srcFile)
-		if err != nil {
+		// Copiar contenido
+		if _, err = io.Copy(destFile, srcFile); err != nil {
 			bar.Finish()
-			return fmt.Errorf("error copiando %s: %w", name, err)
+			return fmt.Errorf("error copiando %s: %w", path, err)
 		}
 
 		bar.Add(1)
+		// Opcional: fmt.Printf("  copiado: %s\n", relPath)
+
+		return nil
+	})
+
+	if err != nil {
+		bar.Finish()
+		return fmt.Errorf("error durante la copia recursiva: %w", err)
 	}
 
 	bar.Finish()
-	fmt.Printf("¡Inicialización completada! (%d archivos procesados)\n", len(files))
+	fmt.Printf("\n¡Inicialización completada! (%d archivos procesados)\n", fileCount)
 	return nil
 }

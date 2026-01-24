@@ -10,6 +10,7 @@ import (
 	"github.com/spf13/viper"
 	"github.com/spf13/cobra"
 	"zephyr-theme-patcher/cmd/initProject"
+	"zephyr-theme-patcher/cmd/build"
 	"zephyr-theme-patcher/lib/pathutils"
 )
 
@@ -40,18 +41,15 @@ var initCmd = &cobra.Command{
 		},
 }
 
-/*
-var decryptCmd = &cobra.Command{
-	Use:   "decrypt [filename] [code]",
-	Short: "Decrypt a file using the 6 digit code",
-	Args:  cobra.ExactArgs(2),
+var buildCmd = &cobra.Command{
+	Use:   "build package.json",
+	Short: "build theme into .zephrtheme file",
+	Args:  cobra.ExactArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
-		filename := args[0]
-		code := args[1]
-		return decrypt.Decrypt(filename, code)
+		return build.BuildTheme(args[0])
 	},
 }
-*/
+
 
 func init() {
 	binDir, _ := pathutils.GetBinaryDir()
@@ -71,6 +69,7 @@ func init() {
 
 	rootCmd.AddCommand(infoCmd)
 	rootCmd.AddCommand(initCmd)
+	rootCmd.AddCommand(buildCmd)
 }
 
 func Execute(templatesFS embed.FS) {

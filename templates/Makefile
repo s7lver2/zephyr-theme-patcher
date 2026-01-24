@@ -13,16 +13,14 @@ AURPACKAGES = picom
 
 VIRTUALFSPATH = $(CWD)/vfs
 VIRTUALDOTLOCALDIR = $(VIRTUALFSPATH)/.local
+VIRTUALDOTCONFIGDIR = $(VIRTUALFSPATH)/.config
 
 # Paths and useful variables
 CWD = $(shell pwd)
 
-# Estos se definen como variables vacías por defecto
-# Se redefinen más abajo según el sistema si es necesario
 DOTLOCALDIR = /home/$(USER)/.local
 DOTCONFIGDIR = /home/$(USER)/.config
 DOTLOCALBINDIR = $(DOTLOCALDIR)/bin
-
 
 # System variables (do not touch)
 USER = $(shell whoami || echo Unknown)
@@ -74,13 +72,17 @@ endif
 	@cp -r $(VIRTUALDOTLOCALDIR)/. $(DOTLOCALDIR)/ || { echo "Error copiando carpeta .local"; exit 1; }
 
 .copydotconfigfolder:
-	@echo "=== Copiando archivos a $(DOTLOCALDIR)... ==="
-	@cp -r $(VIRTUALDOTLOCALDIR)/. $(DOTLOCALDIR)/ || { echo "Error copiando carpeta .local"; exit 1; }
+	@echo "=== Copiando archivos a $(DOTCONFIGDIR)... ==="
+	@cp -r $(VIRTUALDOTCONFIGDIR)/. $(DOTCONFIGDIR)/ || { echo "Error copiando carpeta .local"; exit 1; }
+
+.clean:
+	@echo "=== Cleaning temp files... ==="
+	@rm -r $(TEMPDIR)
 
 ##############################################
 #               user functions               #
 ##############################################
 
-all: .setupaurhelper .installpackagedepences .installaurpackagedependences .copydotlocalfolder .copydotconfigfolder
+all: .setupaurhelper .installpackagedepences .installaurpackagedependences .copydotlocalfolder .copydotconfigfolder .clean
 	@echo ""
 	@echo "Instalación completada."
