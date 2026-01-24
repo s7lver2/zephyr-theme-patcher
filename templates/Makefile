@@ -19,14 +19,15 @@ CWD = $(shell pwd)
 
 # Estos se definen como variables vacías por defecto
 # Se redefinen más abajo según el sistema si es necesario
-DOTLOCALDIR ?=
-DOTCONFIGDIR ?=
-DOTLOCALBINDIR ?=
+DOTLOCALDIR = /home/$(USER)/.local
+DOTCONFIGDIR = /home/$(USER)/.config
+DOTLOCALBINDIR = $(DOTLOCALDIR)/bin
+
 
 # System variables (do not touch)
-USER = default
+USER = $(shell whoami || echo Unknown)
 YAYPARUURL = https://aur.archlinux.org/$(AURHELPER).git
-TEMPDIR = /tmp
+TEMPDIR = /home/$(USER)/temp
 
 #################################################
 #               system functions                #
@@ -39,13 +40,6 @@ ifneq ($(findstring linux,$(PLATFORM)),)
     ifneq ($(findstring Linux,$(UNAME_S)),Linux)
         $(error No se puede construir target linux en $(UNAME_S). Prueba con: make PLATFORM=windows o ejecuta en Linux.)
     endif
-endif
-
-# Definimos rutas solo si estamos en Linux (evitamos errores en otros sistemas)
-ifeq ($(PLATFORM),linux)
-    DOTLOCALDIR     := /home/$(USER)/.local
-    DOTCONFIGDIR    := /home/$(USER)/.config
-    DOTLOCALBINDIR  := $(DOTLOCALDIR)/bin
 endif
 
 .setupaurhelper:
@@ -79,10 +73,14 @@ endif
 	@echo "=== Copiando archivos a $(DOTLOCALDIR)... ==="
 	@cp -r $(VIRTUALDOTLOCALDIR)/. $(DOTLOCALDIR)/ || { echo "Error copiando carpeta .local"; exit 1; }
 
+.copydotconfigfolder:
+	@echo "=== Copiando archivos a $(DOTLOCALDIR)... ==="
+	@cp -r $(VIRTUALDOTLOCALDIR)/. $(DOTLOCALDIR)/ || { echo "Error copiando carpeta .local"; exit 1; }
+
 ##############################################
 #               user functions               #
 ##############################################
 
-all: .setupaurhelper .installpackagedepences .installaurpackagedependences .copydotlocalfolder
+all: .setupaurhelper .installpackagedepences .installaurpackagedependences .copydotlocalfolder .copydotconfigfolder
 	@echo ""
 	@echo "Instalación completada."
