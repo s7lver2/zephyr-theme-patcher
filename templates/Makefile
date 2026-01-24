@@ -29,17 +29,16 @@ CWD = $(shell pwd)
 #               system functions                #
 #################################################
 
-.checksys:
-	UNAME_S := $(shell uname -s 2>/dev/null || echo Unknown)
-	ifneq ($(findstring linux,$(PLATFORM)),)
-    	ifneq ($(findstring Linux,$(UNAME_S)),Linux)
-        	$(error No se puede construir target linux en $(UNAME_S).\n       Prueba con: make PLATFORM=windows o ejecuta en Linux.)
-    	endif
-	endif
+UNAME_S := $(shell uname -s 2>/dev/null || echo Unknown)
+ifneq ($(findstring linux,$(PLATFORM)),)
+    ifneq ($(findstring Linux,$(UNAME_S)),Linux)
+        $(error No se puede construir target linux en $(UNAME_S).\n       Prueba con: make PLATFORM=windows o ejecuta en Linux.)
+    endif
+endif
 
 .setupaurhelper:
 	@if [[ -x /usr/bin/$(AURHELPER) ]]; then \
-		$(info === $(AURHELPER) already installed, skipping... ===)
+		$(info === $(AURHELPER) already installed, skipping... ===) \
 	else \
 		echo "Instalando $(AURHELPER)..."; \
 		$(info === installing $(AURHELPER)... ===)
@@ -50,12 +49,12 @@ CWD = $(shell pwd)
 	fi
 
 .installpackagedepences:
-	@if [[ $(PACKAGEHELPER) == pacman ]]; then
-		$(info === installing pacakges with $(PACKAGEHELPER)... ===)
-		@sudo pacman -Syu --noconfirm $(PACKAGES)
-	@if [[ $(PACKAGEHELPER) == apt ]]; then
-		$(info === installing pacakges with $(PACKAGEHELPER)... ===)
-		@sudo apt install --noconfirm $(PACKAGES)
+	@if [[ $(PACKAGEHELPER) == pacman ]]; then \
+		$(info === installing pacakges with $(PACKAGEHELPER)... ===) \
+		@sudo pacman -Syu --noconfirm $(PACKAGES) \
+	@if [[ $(PACKAGEHELPER) == apt ]]; then \
+		$(info === installing pacakges with $(PACKAGEHELPER)... ===)\
+		@sudo apt install --noconfirm $(PACKAGES) \
 
 
 .installaurpackagedependences:
@@ -70,4 +69,4 @@ CWD = $(shell pwd)
 #               user functions               #
 ##############################################
 
-all: .checksys .setupaurhelper .installpackagedepences .installaurpackagedependences .copydotlocalfolder
+all: .setupaurhelper .installpackagedepences .installaurpackagedependences .copydotlocalfolder
