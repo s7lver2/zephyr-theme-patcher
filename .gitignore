@@ -1,0 +1,4 @@
+config.toml
+build/
+go.sum
+*.exe

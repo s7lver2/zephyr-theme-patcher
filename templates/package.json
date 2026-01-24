@@ -1,0 +1,9 @@
+{
+    "theme_name": "default",
+    "autohr": "s7lver",
+    "url": "https://github.com/s7lver2/zephyr-theme-patcher/example-theme",
+    "scripts": {
+        "install": "make",
+        "clean": "make .clean"
+    }
+}
