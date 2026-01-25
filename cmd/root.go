@@ -50,6 +50,22 @@ var buildCmd = &cobra.Command{
 	},
 }
 
+var installCmd = &cobra.Command{
+	Use:   "install .zephyrtheme",
+	Short: "Instala el tema ejecutando el comando 'install' del package.json",
+	Args: cobra.MaximumNArgs(1), // 0 o 1 argumento
+	RunE: func(cmd *cobra.Command, args []string) error {
+		var packagePath string
+		if len(args) == 1 {
+			packagePath = args[0]
+		} else {
+			// Por defecto: package.json en el directorio actual
+			packagePath = "package.json"
+		}
+		return install.RunInstall(packagePath)
+	},
+}
+
 
 func init() {
 	binDir, _ := pathutils.GetBinaryDir()
