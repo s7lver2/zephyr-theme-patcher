@@ -11,6 +11,8 @@ import (
 	"github.com/spf13/cobra"
 	"zephyr-theme-patcher/cmd/initProject"
 	"zephyr-theme-patcher/cmd/build"
+	"zephyr-theme-patcher/cmd/install"
+	"zephyr-theme-patcher/cmd/apply"
 	"zephyr-theme-patcher/lib/pathutils"
 )
 
@@ -51,18 +53,26 @@ var buildCmd = &cobra.Command{
 }
 
 var installCmd = &cobra.Command{
-	Use:   "install .zephyrtheme",
-	Short: "Instala el tema ejecutando el comando 'install' del package.json",
-	Args: cobra.MaximumNArgs(1), // 0 o 1 argumento
+	Use:   "install [ruta/al/tema.zephrtheme]",
+	Short: "Instala un archivo .zephrtheme",
+	Args:  cobra.ExactArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
-		var packagePath string
-		if len(args) == 1 {
-			packagePath = args[0]
-		} else {
-			// Por defecto: package.json en el directorio actual
-			packagePath = "package.json"
-		}
-		return install.RunInstall(packagePath)
+		srcPath := args[0]
+		return install.InstallTheme(srcPath)
+	},
+}
+
+var applyCmd = &cobra.Command{
+	Use:   "apply [nombre-o-ruta-del-tema.zephrtheme]",
+	Short: "Aplica un tema instalado (.zephrtheme)",
+	Args: cobra.ExactArgs(1),
+	RunE: func(cmd *cobra.Command, args []string) error {
+		themeArg := args[0]
+
+		// Obtener el comando personalizado si el usuario lo pasó
+		customCmd, _ := cmd.Flags().GetString("command")
+
+		return apply.ApplyTheme(themeArg, customCmd)
 	},
 }
 
@@ -82,10 +92,13 @@ func init() {
 	}
 
 	/* Flag Config */
+	applyCmd.Flags().StringP("command", "c", "", "Comando personalizado para instalar/aplicar el tema (sobrescribe el del package.json)")
 
 	rootCmd.AddCommand(infoCmd)
 	rootCmd.AddCommand(initCmd)
 	rootCmd.AddCommand(buildCmd)
+	rootCmd.AddCommand(installCmd)
+	rootCmd.AddCommand(applyCmd)
 }
 
 func Execute(templatesFS embed.FS) {
