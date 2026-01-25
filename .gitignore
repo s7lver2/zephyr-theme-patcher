@@ -1,4 +1,5 @@
 config.toml
 build/
+!/cmd/build/
 go.sum
 *.exe
