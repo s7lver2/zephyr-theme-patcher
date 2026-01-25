@@ -16,10 +16,15 @@ if [[ $1 == "--zephyros-source-build" ]]; then
 
     echo "[2/5] Copying files"
     mkdir build
-    cp -r . build/
+    cp -r cmd build/
+    cp -r lib build/
+    cp -r templates build/
+    cp go.mod build/
+    cp main.go build/
 
     echo "[3/5] building from source"
     cd build
+    go mod tidy
     go build -x -o zephyr-theme-patcher
     cd ../..
 
