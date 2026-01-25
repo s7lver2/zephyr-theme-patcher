@@ -26,7 +26,7 @@ if [[ $1 == "--zephyros-source-build" ]]; then
     cd build
     go mod tidy
     go build -x -o zephyr-theme-patcher
-    cd ../..
+    cd ../
 
     echo "[4/5] copying all files to project root"
     cp -r build/zephyr-theme-patcher .
