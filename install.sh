@@ -32,4 +32,5 @@ if [[ $1 == "--zephyros-source-build" ]]; then
 else
     echo "[1/8] comming soon"
     false
-    
+
+fi
